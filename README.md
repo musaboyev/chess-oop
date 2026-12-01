@@ -1,22 +1,29 @@
-# Console Chess — Phase 1 (CLI Backend)
+# Chess — Console (Phase 1) and Swing GUI (Phase 2)
 
-A two-player chess game played in the terminal. CS 3354, Fall 2026 — Abbos Musaboyev.
+A two-player chess game in Java, playable in the terminal or in a Swing window. CS 3354, Fall 2026 — Abbos Musaboyev.
 
 ## Requirements
 - Java JDK 17 or newer (tested with JDK 21)
 - No build tool or external libraries needed
 
 ## Run
-From the project root:
+From the project root, compile once:
 ```bash
 javac -d out $(find src -name "*.java")
+```
+Console version (Phase 1):
+```bash
 java -cp out game.Main
+```
+GUI version (Phase 2):
+```bash
+java -cp out gui.ChessFrame
 ```
 (Windows PowerShell: `javac -d out (Get-ChildItem -Recurse src -Filter *.java).FullName` then `java -cp out game.Main`)
 
 Generate the Javadoc (opens as `doc/index.html`):
 ```bash
-javadoc -d doc -sourcepath src -subpackages board:game:pieces:utils -private
+javadoc -d doc -sourcepath src -subpackages board:game:gui:pieces:utils -private
 ```
 
 ## How to play
@@ -69,3 +76,33 @@ Not implemented yet (later phases):
 ## Notes
 - Individual submission (approved by the instructor), so there is no teammate PR to review; the branch/PR workflow is followed with a single feature branch.
 - Planning document: `docs/PHASE1_PLAN.md`. AI usage notes: `docs/ai-usage/musaboyev.md`.
+
+## Phase 2 — Swing GUI
+
+### How to play (GUI)
+- Click a piece to select it (its square turns yellow), then click the destination square.
+- Clicking another piece of the same color switches the selection; clicking the selected square again deselects it.
+- As required for Phase 2, there is **no movement validation**: any piece can move to any square, except onto a piece of its own color.
+- Moving onto an opponent's piece captures it. **Capturing a king** shows a pop-up declaring the winner, and the board stops accepting moves (start again with Game > New Game).
+
+### Extra features implemented
+1. **Menu bar with game controls** (Game menu): New Game resets the board; Save Game writes the position and side to move to a text file; Load Game restores it.
+2. **Game history panel with Undo**: lists every move (e.g. `wN G1-F3`, `wN F3xE5 (bp)`), shows the pieces captured by each side, and Undo takes back the last move, including restoring a captured piece.
+
+### Which code is Phase 2
+| File | What it does |
+|---|---|
+| `src/gui/ChessFrame.java` | Main window, Game menu, status line, winner pop-up, GUI entry point |
+| `src/gui/BoardPanel.java` | 8x8 board with A-H / 1-8 labels, click-to-move |
+| `src/gui/HistoryPanel.java` | Move history, captured pieces, Undo button |
+| `src/gui/PieceIcons.java` | Unicode chess symbols for each piece |
+| `src/game/ChessGame.java` | Game state used by the GUI (turn, history, winner) |
+| `src/game/MoveRecord.java` | One recorded move, used for history and Undo |
+| `src/utils/GameIO.java` | Save/Load as a text file |
+| `src/board/Board.java` | Added `clear()` and `undoMove()` |
+
+The piece classes and the rest of the Phase 1 model are reused unchanged; the GUI only calls `ChessGame` and redraws from its state.
+
+### Known limitations (Phase 2)
+- Moves are not validated (by design for this phase); turns are shown but not enforced.
+- Saving stores the position and side to move, not the move history, so Undo starts fresh after loading.
