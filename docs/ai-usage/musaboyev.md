@@ -29,3 +29,22 @@
 - Used or changed: reviewed the validation order in `Game.tryMove` (format → piece exists → correct side → no friendly capture → piece's movement rules); tested lowercase, extra spaces, `e2-e4`, `e2e4`, and invalid inputs like `hello` and `z9 a1`; kept it as generated.
 - Result or feedback: invalid inputs show an error and never crash the loop.
 - AI created the commit: no
+
+
+### 2026-11-30 — Phase 2: GUI game state (ChessGame, MoveRecord, Board additions)
+- Asked: Claude to generate a ChessGame class the GUI could call (turn, history, winner), a MoveRecord class, and Board.clear()/undoMove().
+- Used or changed: reviewed the generated classes; kept the Phase 1 Piece and Board model unchanged apart from the two new Board methods.
+- Result or feedback: tested that capturing the king ends the game and that Undo restores a captured piece.
+- AI created the commit: no
+
+### 2026-11-30 — Phase 2: Swing board and click-to-move
+- Asked: Claude to generate the Swing board (BoardPanel, PieceIcons) with alternating squares, coordinate labels, and click-to-move.
+- Used or changed: reviewed and ran it on my Mac; kept as generated.
+- Result or feedback: pieces display correctly; moved pieces and captured with click-and-move; capturing the king showed the winner pop-up and locked the board.
+- AI created the commit: no
+
+### 2026-11-30 — Phase 2: menu (New/Save/Load) and history panel with Undo
+- Asked: Claude to generate ChessFrame's Game menu, GameIO (text save format), and HistoryPanel.
+- Used or changed: reviewed and tested; kept as generated.
+- Result or feedback: New Game resets the board; history panel lists moves and captured pieces; Undo after a capture (wQ D1xE7) put the queen back and restored the pawn.
+- AI created the commit: no
