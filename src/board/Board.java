@@ -1,0 +1,177 @@
+package board;
+
+import java.util.ArrayList;
+import java.util.List;
+import pieces.Bishop;
+import pieces.Color;
+import pieces.King;
+import pieces.Knight;
+import pieces.Pawn;
+import pieces.Piece;
+import pieces.Queen;
+import pieces.Rook;
+import utils.Position;
+
+/**
+ * The chess board: an 8x8 grid where each square holds a Piece or null
+ * (empty). It also keeps a list of captured pieces.
+ */
+public class Board {
+    /** The 8x8 grid; grid[row][col], row 0 = rank 1, col 0 = file A. */
+    private final Piece[][] grid;
+    /** Pieces that have been captured so far. */
+    private final List<Piece> captured;
+
+    /**
+     * Creates an empty board. Call {@link #setup()} to place the pieces.
+     */
+    public Board() {
+        grid = new Piece[8][8];
+        captured = new ArrayList<>();
+    }
+
+    /**
+     * Places all 32 pieces on their standard starting squares.
+     */
+    public void setup() {
+        placeBackRank(Color.WHITE, 0);
+        placeBackRank(Color.BLACK, 7);
+        for (int col = 0; col < 8; col++) {
+            place(new Pawn(Color.WHITE, new Position(1, col)));
+            place(new Pawn(Color.BLACK, new Position(6, col)));
+        }
+    }
+
+    /**
+     * Places the rooks, knights, bishops, queen and king of one side.
+     *
+     * @param color the side to place
+     * @param row   the back-rank row (0 for white, 7 for black)
+     */
+    private void placeBackRank(Color color, int row) {
+        place(new Rook(color, new Position(row, 0)));
+        place(new Knight(color, new Position(row, 1)));
+        place(new Bishop(color, new Position(row, 2)));
+        place(new Queen(color, new Position(row, 3)));
+        place(new King(color, new Position(row, 4)));
+        place(new Bishop(color, new Position(row, 5)));
+        place(new Knight(color, new Position(row, 6)));
+        place(new Rook(color, new Position(row, 7)));
+    }
+
+    /**
+     * Puts a piece on the square stored in its own position.
+     *
+     * @param piece the piece to place
+     */
+    public void place(Piece piece) {
+        Position p = piece.getPosition();
+        grid[p.getRow()][p.getCol()] = piece;
+    }
+
+    /**
+     * Returns the piece on a square.
+     *
+     * @param position the square to look at
+     * @return the piece there, or null if the square is empty
+     */
+    public Piece getPiece(Position position) {
+        return grid[position.getRow()][position.getCol()];
+    }
+
+    /**
+     * Moves the piece on {@code from} to {@code to}. If an enemy piece is on
+     * {@code to}, it is captured. This method does not check legality;
+     * the Game checks that first.
+     *
+     * @param from the starting square
+     * @param to   the destination square
+     * @return the captured piece, or null if nothing was captured
+     */
+    public Piece movePiece(Position from, Position to) {
+        Piece moving = getPiece(from);
+        Piece target = getPiece(to);
+        if (target != null) {
+            captured.add(target);
+        }
+        grid[to.getRow()][to.getCol()] = moving;
+        grid[from.getRow()][from.getCol()] = null;
+        moving.move(to);
+        return target;
+    }
+
+    /**
+     * Returns all pieces of one color that are still on the board.
+     *
+     * @param color the side to collect
+     * @return the list of that side's pieces
+     */
+    public List<Piece> getPieces(Color color) {
+        List<Piece> result = new ArrayList<>();
+        for (Piece[] row : grid) {
+            for (Piece p : row) {
+                if (p != null && p.getColor() == color) {
+                    result.add(p);
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Returns the pieces captured so far.
+     *
+     * @return the captured pieces, in capture order
+     */
+    public List<Piece> getCaptured() {
+        return captured;
+    }
+
+    /**
+     * Checks whether the given side's king is attacked by any enemy piece.
+     *
+     * @param color the side to check
+     * @return true if that side is in check
+     */
+    public boolean isCheck(Color color) {
+        Position kingPos = null;
+        for (Piece p : getPieces(color)) {
+            if (p.getSymbol() == 'K') {
+                kingPos = p.getPosition();
+            }
+        }
+        if (kingPos == null) {
+            return false;
+        }
+        for (Piece enemy : getPieces(color.opposite())) {
+            if (enemy.possibleMoves(this).contains(kingPos)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Prints the board: files A-H on top, ranks 8-1 on the left, pieces as
+     * two-letter labels (e.g. "wK"), dark empty squares as "##" and light
+     * empty squares as blanks.
+     */
+    public void display() {
+        System.out.println("   A  B  C  D  E  F  G  H");
+        for (int row = 7; row >= 0; row--) {
+            StringBuilder line = new StringBuilder();
+            line.append(row + 1).append(' ');
+            for (int col = 0; col < 8; col++) {
+                Piece p = grid[row][col];
+                if (p != null) {
+                    line.append(' ').append(p);
+                } else if ((row + col) % 2 == 0) {
+                    line.append(" ##");
+                } else {
+                    line.append("   ");
+                }
+            }
+            System.out.println(line);
+        }
+    }
+}
