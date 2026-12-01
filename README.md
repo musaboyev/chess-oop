@@ -1,4 +1,4 @@
-# Chess — Console (Phase 1) and Swing GUI (Phase 2)
+# Chess — Console (Phase 1), Swing GUI (Phase 2), Integrated Game (Phase 3)
 
 A two-player chess game in Java, playable in the terminal or in a Swing window. CS 3354, Fall 2026 — Abbos Musaboyev.
 
@@ -15,7 +15,7 @@ Console version (Phase 1):
 ```bash
 java -cp out game.Main
 ```
-GUI version (Phase 2):
+GUI version (Phases 2-3; the current code enforces the Phase 3 rules):
 ```bash
 java -cp out gui.ChessFrame
 ```
@@ -66,12 +66,11 @@ Implemented:
 - [x] Validation: format, empty square, wrong side's piece, capturing own piece, piece movement rules (incl. blocked paths)
 - [x] Automatic captures (captured pieces are tracked)
 - [x] Check warning at the start of a turn
+- [x] (Phase 3) Checkmate ends the game; moves that leave your king in check are rejected
 - [x] Javadoc on every class, method and field
 
-Not implemented yet (later phases):
-- [ ] Checkmate / stalemate detection
-- [ ] Preventing moves that leave your own king in check
-- [ ] Castling, en passant, pawn promotion (optional in the instructions)
+Added in Phase 3 (see below): checkmate/stalemate detection, preventing moves that leave your own king in check, automatic promotion to a queen.
+Not implemented: castling, en passant.
 
 ## Notes
 - Individual submission (approved by the instructor), so there is no teammate PR to review; the branch/PR workflow is followed with a single feature branch.
@@ -106,3 +105,46 @@ The piece classes and the rest of the Phase 1 model are reused unchanged; the GU
 ### Known limitations (Phase 2)
 - Moves are not validated (by design for this phase); turns are shown but not enforced.
 - Saving stores the position and side to move, not the move history, so Undo starts fresh after loading.
+
+## Phase 3 — Integrated GUI chess game
+
+![GUI screenshot](docs/phase3_gui_screenshot.png)
+
+### What changed
+The GUI is now connected to the real chess rules. Both front ends (console `game.Main` and GUI `gui.ChessFrame`) use the same backend class, `ChessGame`, so they enforce exactly the same rules.
+
+- **Legal moves only:** each piece moves by its own rules (`possibleMoves`), and blocked paths are respected.
+- **Turns enforced:** only the side to move can select a piece.
+- **No self-check:** `Board.legalMoves()` tries each move and rejects any that leaves the mover's king in check. Illegal moves do not change the board or the turn.
+- **Check:** the status line shows `CHECK!` and the king in check is highlighted red.
+- **Checkmate:** ends the game and a pop-up announces the winner (no more king capturing).
+- **Move hints:** selecting a piece highlights its legal destination squares in green.
+- Menu (New/Save/Load) and history panel with Undo from Phase 2 still work with the rules on.
+
+### Optional rules implemented
+- **Stalemate** is detected and ends the game as a draw.
+- **Pawn promotion:** a pawn reaching the last rank automatically becomes a queen (Undo restores the pawn).
+
+### Not implemented / known limitations
+- Castling and en passant.
+- Promotion is always to a queen (no piece choice).
+- Draw by repetition, 50-move rule, and insufficient material are not detected.
+- Save files store the position and side to move, not the move history.
+
+### Which code changed in Phase 3
+| File | Change |
+|---|---|
+| `src/board/Board.java` | `legalMoves()`, `hasLegalMove()`, `isCheckmate()`, `isStalemate()` |
+| `src/game/ChessGame.java` | Turn enforcement, self-check rejection, checkmate/stalemate, promotion |
+| `src/game/MoveRecord.java` | Records promotions (for history and Undo) |
+| `src/game/Game.java` | Console version now uses `ChessGame` (same rules as the GUI); unused `Player` class removed |
+| `src/gui/BoardPanel.java` | Legal-move highlights, red king in check, turn-aware selection |
+| `src/gui/ChessFrame.java` | Check status, checkmate/stalemate pop-up |
+| `docs/uml_class_diagram.png` | UML class diagram (source: `docs/uml_class_diagram.dot`, Graphviz) |
+
+## UML class diagram
+![UML class diagram](docs/uml_class_diagram.png)
+
+## Extra credit — Computer opponent
+Turn on **Game > Play vs Computer (Black)** in the GUI. You play White; after each of your moves the computer replies as Black.
+`game.ComputerPlayer` only plays legal moves (it uses the same `Board.legalMoves()` as the human player). Strategy: play checkmate if available, otherwise capture the most valuable piece it can (giving check breaks ties), otherwise a random legal move.

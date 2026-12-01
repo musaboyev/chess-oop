@@ -48,3 +48,30 @@
 - Used or changed: reviewed and tested; kept as generated.
 - Result or feedback: New Game resets the board; history panel lists moves and captured pieces; Undo after a capture (wQ D1xE7) put the queen back and restored the pawn.
 - AI created the commit: no
+
+
+
+### 2026-11-30 — Phase 3: rule enforcement in the backend
+- Asked: Claude to add legal-move filtering (no self-check), checkmate, stalemate, and automatic queen promotion to Board/ChessGame, and to make the console Game use ChessGame so both front ends share the rules.
+- Used or changed: reviewed the changes; removed the unused Player class.
+- Result or feedback: Fool's Mate (f2f3, e7e5, g2g4, d8h4) ends in checkmate for Black; a move that ignores check is rejected and the turn does not change.
+- AI created the commit: no
+
+### 2026-11-30 — Phase 3: GUI integration
+- Asked: Claude to update BoardPanel/ChessFrame to highlight legal moves, show check, and announce checkmate.
+- Used or changed: ran it on my Mac; kept as generated.
+- Result or feedback: selecting a piece shows green legal squares, the king in check turns red, and checkmate shows a winner pop-up.
+- AI created the commit: no
+
+### 2026-11-30 — Phase 3: UML class diagram
+- Asked: Claude to draw the class diagram from the final code (Graphviz source in docs/uml_class_diagram.dot).
+- Used or changed: checked that the classes and relationships match the code.
+- Result or feedback: diagram committed as docs/uml_class_diagram.png and included in the submission PDF.
+- AI created the commit: no
+
+
+### 2026-11-30 — Extra credit: computer opponent
+- Asked: Claude to add a computer player for Black that only plays legal moves.
+- Used or changed: reviewed the strategy (mate if possible, otherwise best capture, otherwise random legal move); tested it in the GUI.
+- Result or feedback: after each White move the computer replies with a legal move.
+- AI created the commit: no
