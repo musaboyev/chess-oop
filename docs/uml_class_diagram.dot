@@ -1,0 +1,60 @@
+digraph UML {
+  rankdir=BT; nodesep=0.35; ranksep=0.6; fontname="Helvetica";
+  node [shape=plaintext, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+  labelloc="t"; label=<<B>Chess Game — UML Class Diagram (Phase 3)</B>>; fontsize=16;
+  Piece [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><I>Piece</I></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- color : Color<BR ALIGN="LEFT"/>- position : Position<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ Piece(color, position)<BR ALIGN="LEFT"/>+ getColor() : Color {final}<BR ALIGN="LEFT"/>+ getPosition() : Position {final}<BR ALIGN="LEFT"/>+ move(newPosition : Position)<BR ALIGN="LEFT"/><I>+ possibleMoves(board : Board) : List&lt;Position&gt;</I><BR ALIGN="LEFT"/><I>+ getSymbol() : char</I><BR ALIGN="LEFT"/>+ toString() : String<BR ALIGN="LEFT"/># slideMoves(board, directions) : List&lt;Position&gt;<BR ALIGN="LEFT"/># stepMoves(board, offsets) : List&lt;Position&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  Rook [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>Rook</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- DIRECTIONS : int[][]<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ possibleMoves(board) : List&lt;Position&gt;<BR ALIGN="LEFT"/>+ getSymbol() : char<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  Bishop [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>Bishop</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- DIRECTIONS : int[][]<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ possibleMoves(board) : List&lt;Position&gt;<BR ALIGN="LEFT"/>+ getSymbol() : char<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  Queen [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>Queen</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- DIRECTIONS : int[][]<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ possibleMoves(board) : List&lt;Position&gt;<BR ALIGN="LEFT"/>+ getSymbol() : char<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  Knight [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>Knight</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- JUMPS : int[][]<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ possibleMoves(board) : List&lt;Position&gt;<BR ALIGN="LEFT"/>+ getSymbol() : char<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  King [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>King</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- STEPS : int[][]<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ possibleMoves(board) : List&lt;Position&gt;<BR ALIGN="LEFT"/>+ getSymbol() : char<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  Pawn [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>Pawn</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ possibleMoves(board) : List&lt;Position&gt;<BR ALIGN="LEFT"/>+ getSymbol() : char<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  Color [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7">&laquo;enumeration&raquo;<BR/><B>Color</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">WHITE<BR ALIGN="LEFT"/>BLACK<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ opposite() : Color<BR ALIGN="LEFT"/>+ prefix() : char<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  Position [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>Position</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- row : int<BR ALIGN="LEFT"/>- col : int<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ getRow() : int<BR ALIGN="LEFT"/>+ getCol() : int<BR ALIGN="LEFT"/>+ isOnBoard() : boolean<BR ALIGN="LEFT"/>+ offset(dRow, dCol) : Position<BR ALIGN="LEFT"/>+ equals(o) : boolean<BR ALIGN="LEFT"/>+ toString() : String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  InputParser [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7">&laquo;utility&raquo;<BR/><B>InputParser</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ parseSquare(s : String) : Position {static}<BR ALIGN="LEFT"/>+ parseMove(s : String) : Position[] {static}<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  GameIO [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7">&laquo;utility&raquo;<BR/><B>GameIO</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ save(game, file) {static}<BR ALIGN="LEFT"/>+ load(game, file) {static}<BR ALIGN="LEFT"/>+ createPiece(label, pos) : Piece {static}<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  Board [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>Board</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- grid : Piece[8][8]<BR ALIGN="LEFT"/>- captured : List&lt;Piece&gt;<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ setup()<BR ALIGN="LEFT"/>+ clear()<BR ALIGN="LEFT"/>+ place(piece : Piece)<BR ALIGN="LEFT"/>+ getPiece(pos : Position) : Piece<BR ALIGN="LEFT"/>+ movePiece(from, to) : Piece<BR ALIGN="LEFT"/>+ undoMove(moved, from, to, captured)<BR ALIGN="LEFT"/>+ getPieces(color : Color) : List&lt;Piece&gt;<BR ALIGN="LEFT"/>+ legalMoves(piece : Piece) : List&lt;Position&gt;<BR ALIGN="LEFT"/>+ isCheck(color : Color) : boolean<BR ALIGN="LEFT"/>+ isCheckmate(color : Color) : boolean<BR ALIGN="LEFT"/>+ isStalemate(color : Color) : boolean<BR ALIGN="LEFT"/>+ display()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  MoveRecord [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>MoveRecord</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- piece : Piece<BR ALIGN="LEFT"/>- from : Position<BR ALIGN="LEFT"/>- to : Position<BR ALIGN="LEFT"/>- captured : Piece<BR ALIGN="LEFT"/>- promotedTo : Piece<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ getters<BR ALIGN="LEFT"/>+ setPromotedTo(p : Piece)<BR ALIGN="LEFT"/>+ toString() : String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  ChessGame [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>ChessGame</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- board : Board<BR ALIGN="LEFT"/>- history : List&lt;MoveRecord&gt;<BR ALIGN="LEFT"/>- currentTurn : Color<BR ALIGN="LEFT"/>- winner : Color<BR ALIGN="LEFT"/>- draw : boolean<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ newGame()<BR ALIGN="LEFT"/>+ tryMove(from, to) : String<BR ALIGN="LEFT"/>+ legalMovesFrom(from) : List&lt;Position&gt;<BR ALIGN="LEFT"/>+ undo() : boolean<BR ALIGN="LEFT"/>+ isInCheck() : boolean<BR ALIGN="LEFT"/>+ isOver() : boolean<BR ALIGN="LEFT"/>+ getWinner() : Color<BR ALIGN="LEFT"/>+ getBoard() : Board<BR ALIGN="LEFT"/>+ getHistory() : List&lt;MoveRecord&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  Game [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>Game</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- game : ChessGame<BR ALIGN="LEFT"/>- running : boolean<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ start()<BR ALIGN="LEFT"/>+ play(in : Scanner)<BR ALIGN="LEFT"/>~ tryMove(input : String) : String<BR ALIGN="LEFT"/>+ end()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  Main [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>Main</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ main(args) {static}<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  ChessFrame [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>ChessFrame</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- game : ChessGame<BR ALIGN="LEFT"/>- boardPanel : BoardPanel<BR ALIGN="LEFT"/>- historyPanel : HistoryPanel<BR ALIGN="LEFT"/>- status : JLabel<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ afterMoveAttempt(error : String)<BR ALIGN="LEFT"/>+ undo()<BR ALIGN="LEFT"/>- saveGame()<BR ALIGN="LEFT"/>- loadGame()<BR ALIGN="LEFT"/>+ main(args) {static}<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  BoardPanel [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>BoardPanel</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- game : ChessGame<BR ALIGN="LEFT"/>- squares : JLabel[8][8]<BR ALIGN="LEFT"/>- selected : Position<BR ALIGN="LEFT"/>- targets : List&lt;Position&gt;<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- handleClick(pos : Position)<BR ALIGN="LEFT"/>+ refresh()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  HistoryPanel [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7"><B>HistoryPanel</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- game : ChessGame<BR ALIGN="LEFT"/>- moves : DefaultListModel<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ refresh()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  PieceIcons [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="#E8EEF7">&laquo;utility&raquo;<BR/><B>PieceIcons</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ symbol(piece : Piece) : String {static}<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  JFrame [label=<<I>javax.swing.JFrame</I>>, shape=box, style=dashed];
+  JPanel [label=<<I>javax.swing.JPanel</I>>, shape=box, style=dashed];
+  subgraph cluster_gui { label="gui (Swing front end)"; style=rounded; color="#7a9cc6"; ChessFrame; BoardPanel; HistoryPanel; PieceIcons; JFrame; JPanel; }
+  subgraph cluster_pieces { label="pieces"; style=rounded; color="#999999"; Piece; Rook; Bishop; Queen; Knight; King; Pawn; Color; }
+  subgraph cluster_game { label="game (shared backend + console)"; style=rounded; color="#999999"; ChessGame; MoveRecord; Game; Main; }
+  subgraph cluster_utils { label="utils"; style=rounded; color="#999999"; Position; InputParser; GameIO; }
+  subgraph cluster_board { label="board"; style=rounded; color="#999999"; Board; }
+  Rook -> Piece [arrowhead=empty];
+  Bishop -> Piece [arrowhead=empty];
+  Queen -> Piece [arrowhead=empty];
+  Knight -> Piece [arrowhead=empty];
+  King -> Piece [arrowhead=empty];
+  Pawn -> Piece [arrowhead=empty];
+  ChessFrame -> JFrame [arrowhead=empty];
+  BoardPanel -> JPanel [arrowhead=empty];
+  HistoryPanel -> JPanel [arrowhead=empty];
+  Board -> Piece [dir=back, arrowtail=odiamond, headlabel="0..32", taillabel="1", label="grid"];
+  ChessGame -> Board [dir=back, arrowtail=diamond, headlabel="1", taillabel="1"];
+  ChessGame -> MoveRecord [dir=back, arrowtail=diamond, headlabel="0..*", taillabel="1", label="history"];
+  MoveRecord -> Piece [arrowhead=vee, headlabel="1..3"];
+  Piece -> Color [arrowhead=vee, headlabel="1"];
+  Piece -> Position [arrowhead=vee, headlabel="1"];
+  Game -> ChessGame [arrowhead=vee, headlabel="1", taillabel="1"];
+  Main -> Game [arrowhead=vee, style=dashed, label="creates"];
+  ChessFrame -> ChessGame [arrowhead=vee, headlabel="1", taillabel="1", color="#2a5db0", fontcolor="#2a5db0", label="GUI → backend"];
+  ChessFrame -> BoardPanel [dir=back, arrowtail=diamond, headlabel="1", taillabel="1"];
+  ChessFrame -> HistoryPanel [dir=back, arrowtail=diamond, headlabel="1", taillabel="1"];
+  BoardPanel -> ChessGame [arrowhead=vee, color="#2a5db0"];
+  HistoryPanel -> ChessGame [arrowhead=vee, color="#2a5db0"];
+  BoardPanel -> PieceIcons [arrowhead=vee, style=dashed];
+  HistoryPanel -> PieceIcons [arrowhead=vee, style=dashed];
+  GameIO -> ChessGame [arrowhead=vee, style=dashed, label="uses"];
+  Game -> InputParser [arrowhead=vee, style=dashed, label="uses"];
+  ChessFrame -> GameIO [arrowhead=vee, style=dashed, label="uses"];
+}

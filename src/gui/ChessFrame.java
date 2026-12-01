@@ -1,6 +1,10 @@
 package gui;
 
 import game.ChessGame;
+import game.ComputerPlayer;
+import javax.swing.JCheckBoxMenuItem;
+import javax.swing.Timer;
+import pieces.Color;
 import java.awt.BorderLayout;
 import java.awt.Font;
 import java.io.File;
@@ -13,7 +17,6 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
-import pieces.Color;
 import utils.GameIO;
 
 /**
@@ -29,6 +32,10 @@ public class ChessFrame extends JFrame {
     private final HistoryPanel historyPanel;
     /** Status line showing whose turn it is or the last error. */
     private final JLabel status;
+    /** The computer opponent (extra credit). */
+    private final ComputerPlayer computer = new ComputerPlayer();
+    /** When true, the computer plays Black. */
+    private boolean vsComputer;
 
     /**
      * Builds and lays out the window.
@@ -64,6 +71,11 @@ public class ChessFrame extends JFrame {
         JMenuItem save = new JMenuItem("Save Game...");
         JMenuItem load = new JMenuItem("Load Game...");
         JMenuItem exit = new JMenuItem("Exit");
+        JCheckBoxMenuItem computerItem = new JCheckBoxMenuItem("Play vs Computer (Black)");
+        computerItem.addActionListener(e -> {
+            vsComputer = computerItem.isSelected();
+            computerMoveIfNeeded();
+        });
         newGame.addActionListener(e -> {
             game.newGame();
             refreshAll(null);
@@ -75,6 +87,8 @@ public class ChessFrame extends JFrame {
         menu.addSeparator();
         menu.add(save);
         menu.add(load);
+        menu.addSeparator();
+        menu.add(computerItem);
         menu.addSeparator();
         menu.add(exit);
         JMenuBar bar = new JMenuBar();
@@ -90,10 +104,40 @@ public class ChessFrame extends JFrame {
      */
     public void afterMoveAttempt(String error) {
         refreshAll(error);
-        if (error == null && game.isOver()) {
-            String name = game.getWinner() == Color.WHITE ? "White" : "Black";
-            JOptionPane.showMessageDialog(this, name + " captured the king. " + name + " wins!",
-                    "Game over", JOptionPane.INFORMATION_MESSAGE);
+        if (error == null) {
+            announceIfOver();
+            computerMoveIfNeeded();
+        }
+    }
+
+    /**
+     * If the computer opponent is on and it is Black's turn, lets the
+     * computer move after a short pause (extra credit).
+     */
+    private void computerMoveIfNeeded() {
+        if (!vsComputer || game.isOver() || game.getCurrentTurn() != Color.BLACK) {
+            return;
+        }
+        Timer timer = new Timer(400, e -> {
+            computer.makeMove(game);
+            refreshAll(null);
+            announceIfOver();
+        });
+        timer.setRepeats(false);
+        timer.start();
+    }
+
+    /**
+     * Shows the game-over pop-up when the game has just ended.
+     */
+    private void announceIfOver() {
+        if (game.isOver()) {
+            String message = game.isDraw()
+                    ? "Stalemate! " + ChessGame.name(game.getCurrentTurn())
+                      + " has no legal moves. The game is a draw."
+                    : "Checkmate! " + ChessGame.name(game.getWinner()) + " wins!";
+            JOptionPane.showMessageDialog(this, message, "Game over",
+                    JOptionPane.INFORMATION_MESSAGE);
         }
     }
 
@@ -101,6 +145,7 @@ public class ChessFrame extends JFrame {
      * Takes back the last move (Phase 2, Feature 3).
      */
     public void undo() {
+        boardPanel.clearSelectionIfOver(true);
         if (!game.undo()) {
             refreshAll("Nothing to undo.");
             return;
@@ -161,10 +206,14 @@ public class ChessFrame extends JFrame {
         if (error != null) {
             status.setText(error);
         } else if (game.isOver()) {
-            status.setText("Game over - " + (game.getWinner() == Color.WHITE ? "White" : "Black")
-                    + " wins. Use Game > New Game to play again.");
+            status.setText(game.isDraw()
+                    ? "Game over - stalemate (draw). Use Game > New Game to play again."
+                    : "Game over - checkmate, " + ChessGame.name(game.getWinner())
+                      + " wins. Use Game > New Game to play again.");
+        } else if (game.isInCheck()) {
+            status.setText(ChessGame.name(game.getCurrentTurn()) + " to move - CHECK!");
         } else {
-            status.setText((game.getCurrentTurn() == Color.WHITE ? "White" : "Black") + " to move");
+            status.setText(ChessGame.name(game.getCurrentTurn()) + " to move");
         }
     }
 

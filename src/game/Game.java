@@ -1,58 +1,54 @@
 package game;
 
-import board.Board;
 import java.util.Scanner;
-import pieces.Piece;
 import utils.InputParser;
 import utils.Position;
 
 /**
- * Runs a two-player chess game in the console: shows the board, asks the
- * current player for a move, validates it, applies it and switches turns.
+ * Console front end: shows the board, asks the current player for a move in
+ * the console, and passes it to {@link ChessGame}. Since Phase 3 the console
+ * and the GUI share the same backend, so both enforce the same rules
+ * (turns, legal moves, check, checkmate).
  */
 public class Game {
-    /** The board being played on. */
-    private final Board board;
-    /** The white player. */
-    private final Player white;
-    /** The black player. */
-    private final Player black;
-    /** The player whose turn it is. */
-    private Player currentTurn;
-    /** Whether the game is still running. */
+    /** The shared game logic. */
+    private final ChessGame game;
+    /** Whether the loop should keep running. */
     private boolean running;
 
     /**
-     * Creates a new game with a fresh board and two players.
+     * Creates a new console game.
      */
     public Game() {
-        board = new Board();
-        white = new Player(pieces.Color.WHITE);
-        black = new Player(pieces.Color.BLACK);
+        game = new ChessGame();
     }
 
     /**
-     * Sets up the pieces and gives the first move to White.
+     * Resets the board and gives the first move to White.
      */
     public void start() {
-        board.setup();
-        currentTurn = white;
+        game.newGame();
         running = true;
     }
 
     /**
-     * Main game loop: repeats display, prompt, validate and move until a
-     * player types "quit" or input ends.
+     * Main loop: repeats display, prompt, validate and move until the game
+     * ends, a player types "quit", or input ends.
      *
      * @param in the scanner to read moves from
      */
     public void play(Scanner in) {
         while (running) {
-            board.display();
-            if (board.isCheck(currentTurn.getColor())) {
-                System.out.println(currentTurn + " is in check!");
+            game.getBoard().display();
+            if (game.isOver()) {
+                end();
+                break;
             }
-            System.out.print(currentTurn + "'s move (e.g. E2 E4, or 'quit'): ");
+            String player = ChessGame.name(game.getCurrentTurn());
+            if (game.isInCheck()) {
+                System.out.println(player + " is in check!");
+            }
+            System.out.print(player + "'s move (e.g. E2 E4, or 'quit'): ");
             if (!in.hasNextLine()) {
                 break;
             }
@@ -64,15 +60,13 @@ public class Game {
             String error = tryMove(line);
             if (error != null) {
                 System.out.println("Invalid move: " + error);
-            } else {
-                currentTurn = (currentTurn == white) ? black : white;
             }
             System.out.println();
         }
     }
 
     /**
-     * Validates and, if legal, performs a move.
+     * Parses a move and asks the backend to make it.
      *
      * @param input the move text typed by the player
      * @return null if the move was made, otherwise an error message
@@ -82,34 +76,26 @@ public class Game {
         if (move == null) {
             return "use the format FROM TO, e.g. E2 E4.";
         }
-        Position from = move[0];
-        Position to = move[1];
-        Piece piece = board.getPiece(from);
-        if (piece == null) {
-            return "there is no piece on " + from + ".";
+        int before = game.getBoard().getCaptured().size();
+        String error = game.tryMove(move[0], move[1]);
+        if (error == null && game.getBoard().getCaptured().size() > before) {
+            MoveRecord last = game.getHistory().get(game.getHistory().size() - 1);
+            System.out.println(last.getPiece() + " captures " + last.getCaptured() + " on "
+                    + last.getTo() + ".");
         }
-        if (piece.getColor() != currentTurn.getColor()) {
-            return "the piece on " + from + " belongs to the other player.";
-        }
-        Piece target = board.getPiece(to);
-        if (target != null && target.getColor() == piece.getColor()) {
-            return "you cannot capture your own piece.";
-        }
-        if (!piece.possibleMoves(board).contains(to)) {
-            return piece + " on " + from + " cannot move to " + to + ".";
-        }
-        Piece taken = board.movePiece(from, to);
-        if (taken != null) {
-            System.out.println(piece + " captures " + taken + " on " + to + ".");
-        }
-        return null;
+        return error;
     }
 
     /**
-     * Ends the game.
+     * Ends the game and prints the result.
      */
     public void end() {
         running = false;
+        if (game.getWinner() != null) {
+            System.out.println("Checkmate! " + ChessGame.name(game.getWinner()) + " wins.");
+        } else if (game.isDraw()) {
+            System.out.println("Stalemate - the game is a draw.");
+        }
         System.out.println("Game ended.");
     }
 }
