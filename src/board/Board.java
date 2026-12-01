@@ -183,6 +183,64 @@ public class Board {
     }
 
     /**
+     * Returns the moves a piece can legally make: its {@link Piece#possibleMoves}
+     * minus any move that would leave its own king in check (Phase 3).
+     * Each candidate move is tried on the board and then undone.
+     *
+     * @param piece the piece to check
+     * @return the legal destination squares
+     */
+    public List<Position> legalMoves(Piece piece) {
+        List<Position> legal = new ArrayList<>();
+        Position from = piece.getPosition();
+        for (Position to : piece.possibleMoves(this)) {
+            Piece taken = movePiece(from, to);
+            boolean leavesKingInCheck = isCheck(piece.getColor());
+            undoMove(piece, from, to, taken);
+            if (!leavesKingInCheck) {
+                legal.add(to);
+            }
+        }
+        return legal;
+    }
+
+    /**
+     * Checks whether a side has at least one legal move.
+     *
+     * @param color the side to check
+     * @return true if any of that side's pieces can legally move
+     */
+    public boolean hasLegalMove(Color color) {
+        for (Piece p : getPieces(color)) {
+            if (!legalMoves(p).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Checks whether a side is checkmated: in check with no legal move (Phase 3).
+     *
+     * @param color the side to check
+     * @return true if that side is checkmated
+     */
+    public boolean isCheckmate(Color color) {
+        return isCheck(color) && !hasLegalMove(color);
+    }
+
+    /**
+     * Checks whether a side is stalemated: not in check but with no legal move
+     * (optional rule, Phase 3).
+     *
+     * @param color the side to check
+     * @return true if that side is stalemated
+     */
+    public boolean isStalemate(Color color) {
+        return !isCheck(color) && !hasLegalMove(color);
+    }
+
+    /**
      * Prints the board: files A-H on top, ranks 8-1 on the left, pieces as
      * two-letter labels (e.g. "wK"), dark empty squares as "##" and light
      * empty squares as blanks.

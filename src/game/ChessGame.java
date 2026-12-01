@@ -5,16 +5,20 @@ import java.util.ArrayList;
 import java.util.List;
 import pieces.Color;
 import pieces.Piece;
+import pieces.Queen;
 import utils.Position;
 
 /**
- * Game state used by the GUI: the board, whose turn it is, the move history
- * and whether the game is over. The GUI only calls methods on this class and
- * redraws itself from its state, so the game logic stays out of the GUI code.
+ * Game state shared by the GUI and the console version: the board, whose
+ * turn it is, the move history, and the result. The GUI only calls methods
+ * on this class and redraws itself from its state, so all chess rules live
+ * in the backend.
  *
- * <p>Phase 2 rules: any piece may move to any square (no movement
- * validation), except onto a piece of its own color. Capturing a king ends
- * the game.</p>
+ * <p>Phase 3 rules: players alternate turns; a piece may only make moves
+ * allowed by its own movement rules; a move that would leave the mover's
+ * king in check is rejected without changing the board or the turn; the game
+ * ends at checkmate (or stalemate, as a draw). A pawn reaching the last rank
+ * is promoted to a queen automatically.</p>
  */
 public class ChessGame {
     /** The board being played on. */
@@ -23,8 +27,10 @@ public class ChessGame {
     private final List<MoveRecord> history;
     /** The side whose turn it is. */
     private Color currentTurn;
-    /** The winning side, or null while the game is still running. */
+    /** The winning side, or null while the game is running or drawn. */
     private Color winner;
+    /** True once the game has ended by stalemate. */
+    private boolean draw;
 
     /**
      * Creates a game and sets up the starting position.
@@ -44,10 +50,27 @@ public class ChessGame {
         history.clear();
         currentTurn = Color.WHITE;
         winner = null;
+        draw = false;
     }
 
     /**
-     * Tries to move the piece on {@code from} to {@code to}.
+     * Returns the legal destination squares for the piece on a square, if it
+     * belongs to the side to move (used by the GUI to highlight moves).
+     *
+     * @param from the square of the piece
+     * @return the legal destinations, or an empty list
+     */
+    public List<Position> legalMovesFrom(Position from) {
+        Piece piece = board.getPiece(from);
+        if (isOver() || piece == null || piece.getColor() != currentTurn) {
+            return new ArrayList<>();
+        }
+        return board.legalMoves(piece);
+    }
+
+    /**
+     * Tries to move the piece on {@code from} to {@code to}. Illegal moves
+     * leave the board and the turn unchanged.
      *
      * @param from the starting square
      * @param to   the destination square
@@ -55,30 +78,48 @@ public class ChessGame {
      */
     public String tryMove(Position from, Position to) {
         if (isOver()) {
-            return "The game is over. Start a new game from the Game menu.";
+            return "The game is over. Start a new game.";
         }
         Piece piece = board.getPiece(from);
         if (piece == null) {
             return "There is no piece on " + from + ".";
         }
-        if (from.equals(to)) {
-            return "Choose a different square.";
+        if (piece.getColor() != currentTurn) {
+            return "It is " + name(currentTurn) + "'s turn.";
         }
         Piece target = board.getPiece(to);
         if (target != null && target.getColor() == piece.getColor()) {
             return "You cannot capture your own piece.";
         }
-        Piece taken = board.movePiece(from, to);
-        history.add(new MoveRecord(piece, from, to, taken));
-        if (taken != null && taken.getSymbol() == 'K') {
-            winner = piece.getColor();
+        if (!piece.possibleMoves(board).contains(to)) {
+            return piece + " on " + from + " cannot move to " + to + ".";
         }
-        currentTurn = piece.getColor().opposite();
+        if (!board.legalMoves(piece).contains(to)) {
+            return "That move would leave your king in check.";
+        }
+
+        Piece taken = board.movePiece(from, to);
+        MoveRecord record = new MoveRecord(piece, from, to, taken);
+        int lastRow = piece.getColor() == Color.WHITE ? 7 : 0;
+        if (piece.getSymbol() == 'p' && to.getRow() == lastRow) {
+            Piece queen = new Queen(piece.getColor(), to);
+            board.place(queen);
+            record.setPromotedTo(queen);
+        }
+        history.add(record);
+        currentTurn = currentTurn.opposite();
+
+        if (board.isCheckmate(currentTurn)) {
+            winner = currentTurn.opposite();
+        } else if (board.isStalemate(currentTurn)) {
+            draw = true;
+        }
         return null;
     }
 
     /**
-     * Takes back the last move, restoring any captured piece.
+     * Takes back the last move, restoring any captured piece and undoing a
+     * promotion.
      *
      * @return true if a move was undone, false if there was nothing to undo
      */
@@ -90,7 +131,17 @@ public class ChessGame {
         board.undoMove(last.getPiece(), last.getFrom(), last.getTo(), last.getCaptured());
         currentTurn = last.getPiece().getColor();
         winner = null;
+        draw = false;
         return true;
+    }
+
+    /**
+     * Checks whether the side to move is in check.
+     *
+     * @return true if the current player's king is attacked
+     */
+    public boolean isInCheck() {
+        return board.isCheck(currentTurn);
     }
 
     /**
@@ -121,29 +172,51 @@ public class ChessGame {
     }
 
     /**
-     * Sets whose turn it is (used when loading a saved game).
+     * Sets whose turn it is (used when loading a saved game) and re-checks
+     * whether the loaded position is already finished.
      *
      * @param turn the side to move
      */
     public void setCurrentTurn(Color turn) {
         this.currentTurn = turn;
+        winner = board.isCheckmate(turn) ? turn.opposite() : null;
+        draw = board.isStalemate(turn);
     }
 
     /**
      * Returns the winner.
      *
-     * @return the winning side, or null if the game is not over
+     * @return the winning side, or null if there is no winner (yet)
      */
     public Color getWinner() {
         return winner;
     }
 
     /**
+     * Checks whether the game ended in a draw (stalemate).
+     *
+     * @return true if the game is drawn
+     */
+    public boolean isDraw() {
+        return draw;
+    }
+
+    /**
      * Checks whether the game has ended.
      *
-     * @return true once a winner has been decided
+     * @return true after checkmate or stalemate
      */
     public boolean isOver() {
-        return winner != null;
+        return winner != null || draw;
+    }
+
+    /**
+     * Returns "White" or "Black".
+     *
+     * @param color the side
+     * @return its display name
+     */
+    public static String name(Color color) {
+        return color == Color.WHITE ? "White" : "Black";
     }
 }
