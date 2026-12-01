@@ -152,6 +152,37 @@ public class Board {
     }
 
     /**
+     * Removes every piece and clears the captured list (Phase 2: used by
+     * New Game and Load Game).
+     */
+    public void clear() {
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                grid[row][col] = null;
+            }
+        }
+        captured.clear();
+    }
+
+    /**
+     * Reverses a move: puts the moved piece back on its starting square and
+     * restores the captured piece, if any (Phase 2: used by Undo).
+     *
+     * @param moved    the piece that moved
+     * @param from     the square it came from
+     * @param to       the square it moved to
+     * @param captured the piece it captured, or null
+     */
+    public void undoMove(Piece moved, Position from, Position to, Piece captured) {
+        grid[from.getRow()][from.getCol()] = moved;
+        moved.move(from);
+        grid[to.getRow()][to.getCol()] = captured;
+        if (captured != null) {
+            this.captured.remove(captured);
+        }
+    }
+
+    /**
      * Prints the board: files A-H on top, ranks 8-1 on the left, pieces as
      * two-letter labels (e.g. "wK"), dark empty squares as "##" and light
      * empty squares as blanks.
