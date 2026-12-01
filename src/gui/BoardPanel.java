@@ -11,12 +11,17 @@ import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import java.util.ArrayList;
+import java.util.List;
+import pieces.Piece;
 import utils.Position;
 
 /**
  * Draws the 8x8 board with file (A-H) and rank (1-8) labels and handles
  * click-to-move: the first click selects a piece, the second click chooses
- * the destination square.
+ * the destination square. In Phase 3 only the side to move can select a
+ * piece, its legal destinations are highlighted, and a king in check is
+ * shown in red.
  */
 public class BoardPanel extends JPanel {
     /** Light square color. */
@@ -25,6 +30,10 @@ public class BoardPanel extends JPanel {
     private static final java.awt.Color DARK = new java.awt.Color(181, 136, 99);
     /** Highlight color for the selected square. */
     private static final java.awt.Color SELECTED = new java.awt.Color(246, 246, 105);
+    /** Highlight color for squares the selected piece can legally move to. */
+    private static final java.awt.Color TARGET = new java.awt.Color(130, 190, 120);
+    /** Highlight color for the king of the side in check. */
+    private static final java.awt.Color CHECK = new java.awt.Color(230, 90, 90);
 
     /** The game whose board is shown. */
     private final ChessGame game;
@@ -34,6 +43,8 @@ public class BoardPanel extends JPanel {
     private final JLabel[][] squares;
     /** The square selected by the first click, or null. */
     private Position selected;
+    /** Legal destinations of the selected piece (Phase 3). */
+    private List<Position> targets = new ArrayList<>();
 
     /**
      * Builds the board panel.
@@ -87,26 +98,40 @@ public class BoardPanel extends JPanel {
      * @param pos the clicked square
      */
     private void handleClick(Position pos) {
-        if (selected == null) {
-            if (game.getBoard().getPiece(pos) != null) {
-                selected = pos;
+        if (selected != null && !selected.equals(pos)) {
+            Piece clicked = game.getBoard().getPiece(pos);
+            if (clicked != null && clicked.getColor() == game.getCurrentTurn()) {
+                select(pos);
+                refresh();
+                return;
             }
-        } else if (selected.equals(pos)) {
-            selected = null;
-        } else {
             String error = game.tryMove(selected, pos);
-            if (error == null) {
-                selected = null;
-            } else if (game.getBoard().getPiece(pos) != null
-                    && game.getBoard().getPiece(pos).getColor()
-                       == game.getBoard().getPiece(selected).getColor()) {
-                selected = pos;
-            } else {
-                selected = null;
-            }
+            select(null);
+            refresh();
             frame.afterMoveAttempt(error);
+            return;
+        }
+        if (selected != null) {
+            select(null);
+        } else {
+            Piece clicked = game.getBoard().getPiece(pos);
+            if (clicked != null && clicked.getColor() == game.getCurrentTurn() && !game.isOver()) {
+                select(pos);
+            } else if (clicked != null && !game.isOver()) {
+                frame.afterMoveAttempt("It is " + ChessGame.name(game.getCurrentTurn()) + "'s turn.");
+            }
         }
         refresh();
+    }
+
+    /**
+     * Selects a square (or clears the selection) and looks up its legal moves.
+     *
+     * @param pos the square to select, or null to clear
+     */
+    private void select(Position pos) {
+        selected = pos;
+        targets = pos == null ? new ArrayList<>() : game.legalMovesFrom(pos);
     }
 
     /**
@@ -117,7 +142,7 @@ public class BoardPanel extends JPanel {
      */
     public void clearSelectionIfOver(boolean over) {
         if (over || (selected != null && game.getBoard().getPiece(selected) == null)) {
-            selected = null;
+            select(null);
         }
     }
 
@@ -131,8 +156,14 @@ public class BoardPanel extends JPanel {
                 JLabel square = squares[row][col];
                 square.setText(PieceIcons.symbol(game.getBoard().getPiece(pos)));
                 square.setForeground(java.awt.Color.BLACK);
+                Piece piece = game.getBoard().getPiece(pos);
                 if (pos.equals(selected)) {
                     square.setBackground(SELECTED);
+                } else if (targets.contains(pos)) {
+                    square.setBackground(TARGET);
+                } else if (piece != null && piece.getSymbol() == 'K'
+                        && piece.getColor() == game.getCurrentTurn() && game.isInCheck()) {
+                    square.setBackground(CHECK);
                 } else {
                     square.setBackground((row + col) % 2 == 0 ? DARK : LIGHT);
                 }
